@@ -1,0 +1,6 @@
+{
+  "name": "StudyMind",
+  "description": "AI-powered study companion for PDF analysis, adaptive tutoring, smart notes, quizzes, spaced repetition, and exam planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

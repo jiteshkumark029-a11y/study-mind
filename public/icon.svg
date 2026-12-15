@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="sm-prism" x1="256" y1="88" x2="256" y2="338" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F7FF"/>
+      <stop offset="50%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="sm-book" x1="120" y1="220" x2="392" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0F1F40"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" stroke="#1E3A6D" stroke-width="4"/>
+  <!-- Architectural Diamond Intellect Prism -->
+  <path d="M256 96L354 196L256 320L158 196L256 96Z" stroke="url(#sm-book)" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M256 120L314 196L256 292L198 196L256 120Z" fill="url(#sm-prism)" fill-opacity="0.88"/>
+  <path d="M158 196H354M256 96V320" stroke="#E0F2FE" stroke-width="10" stroke-linecap="round"/>
+  <!-- Open Architectural Book Pages -->
+  <path d="M126 226V366H236C247 366 256 374 256 384C256 374 265 366 276 366H386V226" stroke="url(#sm-book)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M148 214C178 214 226 226 256 260C286 226 334 214 364 214V340C330 340 284 348 256 368C228 348 182 340 148 340V214Z" stroke="url(#sm-book)" stroke-width="14" stroke-linejoin="round"/>
+  <circle cx="256" cy="382" r="18" fill="#BAE6FD"/>
+</svg>

@@ -1,0 +1,477 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile, preferences, and study targets.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "educationLevel": { "type": "string", "maxLength": 80 },
+        "subjects": { "type": "array" },
+        "targetExam": { "type": "string", "maxLength": 120 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi"] },
+        "dailyStudyTargetMinutes": { "type": "integer" },
+        "examDate": { "type": "string", "maxLength": 32 },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "aiUsageCount": { "type": "integer" },
+        "lastStudyDate": { "type": "string", "maxLength": 32 },
+        "studyStreakDays": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoURL",
+        "educationLevel",
+        "subjects",
+        "targetExam",
+        "preferredLanguage",
+        "dailyStudyTargetMinutes",
+        "examDate",
+        "theme",
+        "notificationsEnabled",
+        "aiUsageCount",
+        "lastStudyDate",
+        "studyStreakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyDocument": {
+      "title": "StudyDocument",
+      "description": "Uploaded PDF study material metadata and generated summary.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "fileName": { "type": "string", "maxLength": 255 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 120 },
+        "fileSizeBytes": { "type": "integer" },
+        "pageCount": { "type": "integer" },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "downloadUrl": { "type": "string", "maxLength": 2000 },
+        "ocrUsed": { "type": "boolean" },
+        "processingStatus": { "type": "string", "enum": ["processing", "ready", "error"] },
+        "summary": { "type": "string", "maxLength": 20000 },
+        "keyPoints": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "fileName",
+        "subject",
+        "chapter",
+        "fileSizeBytes",
+        "pageCount",
+        "storagePath",
+        "downloadUrl",
+        "ocrUsed",
+        "processingStatus",
+        "summary",
+        "keyPoints",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DocumentPage": {
+      "title": "DocumentPage",
+      "description": "Extracted searchable text for an individual PDF page.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "documentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pageNumber": { "type": "integer" },
+        "text": { "type": "string", "maxLength": 25000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "documentId", "pageNumber", "text", "createdAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Student rich-text note organized by subject and chapter.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 60000 },
+        "plainText": { "type": "string", "maxLength": 60000 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 120 },
+        "tags": { "type": "array" },
+        "pinned": { "type": "boolean" },
+        "linkedDocumentId": { "type": "string", "maxLength": 128 },
+        "linkedDocumentTitle": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "content",
+        "plainText",
+        "subject",
+        "chapter",
+        "tags",
+        "pinned",
+        "linkedDocumentId",
+        "linkedDocumentTitle",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizSession": {
+      "title": "QuizSession",
+      "description": "AI-generated quiz attempt and results.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 120 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "sourceType": { "type": "string", "enum": ["pdf", "subject", "topic"] },
+        "sourceDocumentId": { "type": "string", "maxLength": 128 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "timeLimitSeconds": { "type": "integer" },
+        "timeSpentSeconds": { "type": "integer" },
+        "status": { "type": "string", "enum": ["in_progress", "completed"] },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "questions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subject",
+        "chapter",
+        "topic",
+        "sourceType",
+        "sourceDocumentId",
+        "difficulty",
+        "timeLimitSeconds",
+        "timeSpentSeconds",
+        "status",
+        "score",
+        "totalQuestions",
+        "correctCount",
+        "questions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuestionBankItem": {
+      "title": "QuestionBankItem",
+      "description": "Individual question saved in the Smart Question Bank.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "type": { "type": "string", "enum": ["mcq", "true_false", "short_answer", "fill_blank"] },
+        "prompt": { "type": "string", "maxLength": 2000 },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "maxLength": 1000 },
+        "userAnswer": { "type": "string", "maxLength": 1000 },
+        "isCorrect": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "uncertaintyNote": { "type": "string", "maxLength": 500 },
+        "explanation": { "type": "string", "maxLength": 3000 },
+        "attemptsCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "quizId",
+        "subject",
+        "topic",
+        "difficulty",
+        "type",
+        "prompt",
+        "options",
+        "correctAnswer",
+        "userAnswer",
+        "isCorrect",
+        "verified",
+        "uncertaintyNote",
+        "explanation",
+        "attemptsCount",
+        "incorrectCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RevisionItem": {
+      "title": "RevisionItem",
+      "description": "Spaced repetition flashcard and difficult topic tracker.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topic": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 120 },
+        "front": { "type": "string", "maxLength": 2000 },
+        "back": { "type": "string", "maxLength": 5000 },
+        "status": { "type": "string", "enum": ["weak", "learning", "learned"] },
+        "intervalDays": { "type": "integer" },
+        "customIntervalDays": { "type": "integer" },
+        "repetitions": { "type": "integer" },
+        "easeFactor": { "type": "number" },
+        "nextReviewAt": { "type": "string", "maxLength": 40 },
+        "lastReviewedAt": { "type": "string", "maxLength": 40 },
+        "reviewCount": { "type": "integer" },
+        "linkedDocumentId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "topic",
+        "subject",
+        "chapter",
+        "front",
+        "back",
+        "status",
+        "intervalDays",
+        "customIntervalDays",
+        "repetitions",
+        "easeFactor",
+        "nextReviewAt",
+        "lastReviewedAt",
+        "reviewCount",
+        "linkedDocumentId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlannerTask": {
+      "title": "PlannerTask",
+      "description": "Daily and weekly study schedule item.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 120 },
+        "scheduledDate": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "durationMinutes": { "type": "integer" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "rescheduled"] },
+        "taskType": { "type": "string", "enum": ["study", "revision", "quiz", "break"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subject",
+        "chapter",
+        "scheduledDate",
+        "startTime",
+        "durationMinutes",
+        "priority",
+        "status",
+        "taskType",
+        "notes",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Logged focus or study session for dashboard and analytics.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "durationMinutes": { "type": "integer" },
+        "mode": { "type": "string", "enum": ["pomodoro", "deep_work", "revision", "quiz"] },
+        "sessionDate": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "subject",
+        "topic",
+        "durationMinutes",
+        "mode",
+        "sessionDate",
+        "completed",
+        "createdAt"
+      ]
+    },
+    "TutorThread": {
+      "title": "TutorThread",
+      "description": "Conversational AI Tutor thread metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "teachingStyle": {
+          "type": "string",
+          "enum": ["beginner", "exam", "step_by_step", "quick_revision", "example_based"]
+        },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "difficulty": { "type": "string", "enum": ["foundation", "intermediate", "advanced"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subject",
+        "teachingStyle",
+        "language",
+        "difficulty",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TutorMessage": {
+      "title": "TutorMessage",
+      "description": "Message in an AI Tutor conversation thread.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "maxLength": 30000 },
+        "teachingStyle": {
+          "type": "string",
+          "enum": ["beginner", "exam", "step_by_step", "quick_revision", "example_based"]
+        },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "citations": { "type": "array" },
+        "sourceType": { "type": "string", "enum": ["document", "general", "mixed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "threadId",
+        "role",
+        "content",
+        "teachingStyle",
+        "language",
+        "citations",
+        "sourceType",
+        "createdAt"
+      ]
+    },
+    "BrandingConfig": {
+      "title": "BrandingConfig",
+      "description": "Owner-controlled global application branding.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 140 },
+        "logoUrl": { "type": "string", "maxLength": 1500 },
+        "faviconUrl": { "type": "string", "maxLength": 1500 },
+        "primaryColor": { "type": "string", "maxLength": 20, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "accentColor": { "type": "string", "maxLength": 20, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "defaultTheme": { "type": "string", "enum": ["light", "dark"] },
+        "creatorAttribution": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "appName",
+        "tagline",
+        "logoUrl",
+        "faviconUrl",
+        "primaryColor",
+        "accentColor",
+        "defaultTheme",
+        "creatorAttribution",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin/owner record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["owner", "admin"] }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated student profile and preferences."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/StudyDocument" },
+      "description": "Private uploaded PDF documents belonging to the user."
+    },
+    "/users/{userId}/documents/{docId}/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/DocumentPage" },
+      "description": "Extracted searchable text per PDF page."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "Rich-text notes owned by the student."
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizSession" },
+      "description": "Quiz sessions, answers, and score history."
+    },
+    "/users/{userId}/questionBank/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionBankItem" },
+      "description": "Smart Question Bank items for review and retry."
+    },
+    "/users/{userId}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/RevisionItem" },
+      "description": "Spaced repetition flashcards and difficult topics."
+    },
+    "/users/{userId}/plannerTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/PlannerTask" },
+      "description": "Daily and weekly timetable study tasks."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Completed focus and study sessions."
+    },
+    "/users/{userId}/tutorThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/TutorThread" },
+      "description": "AI Tutor conversation threads."
+    },
+    "/users/{userId}/tutorThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TutorMessage" },
+      "description": "Messages inside a student's AI Tutor thread."
+    },
+    "/branding/{brandingId}": {
+      "schema": { "$ref": "#/entities/BrandingConfig" },
+      "description": "Global application branding document ('global'), editable only by owner/admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin directory used for RBAC verification."
+    }
+  }
+}
