@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, limit, onSnapshot, query, where } from 'firebase/firestore';
 import {
@@ -20,23 +20,24 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { AboutView } from './components/AboutView';
-import { AiTutorView } from './components/AiTutorView';
-import { AnalyticsView } from './components/AnalyticsView';
 import { AuthGate } from './components/AuthGate';
-import { BrandingStudioView } from './components/BrandingStudioView';
 import { DashboardView } from './components/DashboardView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LaunchSplash } from './components/LaunchSplash';
-import { NotesView } from './components/NotesView';
-import { PdfAssistantView } from './components/PdfAssistantView';
-import { PlannerView } from './components/PlannerView';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
-import { QuizView } from './components/QuizView';
-import { RevisionView } from './components/RevisionView';
-import { SettingsView } from './components/SettingsView';
 import { StudyMindLogo } from './components/StudyMindLogo';
 import { SubjectManager } from './components/SubjectManager';
+
+const AboutView = lazy(() => import('./components/AboutView').then((m) => ({ default: m.AboutView })));
+const AiTutorView = lazy(() => import('./components/AiTutorView').then((m) => ({ default: m.AiTutorView })));
+const AnalyticsView = lazy(() => import('./components/AnalyticsView').then((m) => ({ default: m.AnalyticsView })));
+const BrandingStudioView = lazy(() => import('./components/BrandingStudioView').then((m) => ({ default: m.BrandingStudioView })));
+const NotesView = lazy(() => import('./components/NotesView').then((m) => ({ default: m.NotesView })));
+const PdfAssistantView = lazy(() => import('./components/PdfAssistantView').then((m) => ({ default: m.PdfAssistantView })));
+const PlannerView = lazy(() => import('./components/PlannerView').then((m) => ({ default: m.PlannerView })));
+const QuizView = lazy(() => import('./components/QuizView').then((m) => ({ default: m.QuizView })));
+const RevisionView = lazy(() => import('./components/RevisionView').then((m) => ({ default: m.RevisionView })));
+const SettingsView = lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
 import { ADMIN_OWNER_EMAIL, auth, db, handleFirestoreError, OperationType } from './firebase/client';
 import { t } from './i18n/translations';
 import { fetchAiStatus, type AiStatusResponse } from './services/aiClient';
@@ -400,113 +401,121 @@ function StudyMindShell() {
 
         {/* Active View */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
-          {activeTab === 'dashboard' && (
-            <DashboardView
-              uid={user.uid}
-              profile={currentProfile}
-              language={language}
-              documents={documents}
-              notes={notes}
-              quizzes={quizzes}
-              questionBank={questionBank}
-              revisions={revisions}
-              tasks={tasks}
-              sessions={sessions}
-              onNavigate={setActiveTab}
-              onManageSubjects={() => setShowSubjectModal(true)}
-            />
-          )}
-          {activeTab === 'pdf' && (
-            <PdfAssistantView
-              uid={user.uid}
-              profile={currentProfile}
-              language={language}
-              documents={documents}
-              aiStatus={aiStatus}
-              onManageSubjects={() => setShowSubjectModal(true)}
-            />
-          )}
-          {activeTab === 'tutor' && (
-            <AiTutorView
-              uid={user.uid}
-              profile={currentProfile}
-              language={language}
-              threads={threads}
-              documents={documents}
-              aiStatus={aiStatus}
-            />
-          )}
-          {activeTab === 'notes' && (
-            <NotesView
-              uid={user.uid}
-              profile={currentProfile}
-              language={language}
-              notes={notes}
-              documents={documents}
-              onManageSubjects={() => setShowSubjectModal(true)}
-            />
-          )}
-          {activeTab === 'quiz' && (
-            <QuizView
-              uid={user.uid}
-              profile={currentProfile}
-              language={language}
-              documents={documents}
-              quizzes={quizzes}
-              questionBank={questionBank}
-              aiStatus={aiStatus}
-              onManageSubjects={() => setShowSubjectModal(true)}
-            />
-          )}
-          {activeTab === 'revision' && (
-            <RevisionView
-              uid={user.uid}
-              profile={currentProfile}
-              revisions={revisions}
-              onManageSubjects={() => setShowSubjectModal(true)}
-            />
-          )}
-          {activeTab === 'planner' && (
-            <PlannerView
-              uid={user.uid}
-              profile={currentProfile}
-              language={language}
-              tasks={tasks}
-              revisions={revisions}
-              aiStatus={aiStatus}
-              onManageSubjects={() => setShowSubjectModal(true)}
-            />
-          )}
-          {activeTab === 'analytics' && (
-            <AnalyticsView
-              profile={currentProfile}
-              sessions={sessions}
-              quizzes={quizzes}
-              revisions={revisions}
-              tasks={tasks}
-              questionBank={questionBank}
-            />
-          )}
-          {activeTab === 'branding' && (
-            <BrandingStudioView
-              uid={user.uid}
-              isAdmin={isAdmin}
-              branding={branding}
-              onUpdated={(next) => setBranding(next)}
-            />
-          )}
-          {activeTab === 'settings' && (
-            <SettingsView
-              uid={user.uid}
-              profile={currentProfile}
-              language={language}
-              theme={theme}
-              aiStatus={aiStatus}
-              onChangeTheme={handleThemeChange}
-              onChangeLanguage={handleLanguageChange}
-            />
-          )}
-          {activeTab === 'about' && <AboutView branding={branding} />}
+          <Suspense
+            fallback={
+              <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                {language === 'hi' ? 'लोड हो रहा है...' : 'Loading section...'}
+              </div>
+            }
+          >
+            {activeTab === 'dashboard' && (
+              <DashboardView
+                uid={user.uid}
+                profile={currentProfile}
+                language={language}
+                documents={documents}
+                notes={notes}
+                quizzes={quizzes}
+                questionBank={questionBank}
+                revisions={revisions}
+                tasks={tasks}
+                sessions={sessions}
+                onNavigate={setActiveTab}
+                onManageSubjects={() => setShowSubjectModal(true)}
+              />
+            )}
+            {activeTab === 'pdf' && (
+              <PdfAssistantView
+                uid={user.uid}
+                profile={currentProfile}
+                language={language}
+                documents={documents}
+                aiStatus={aiStatus}
+                onManageSubjects={() => setShowSubjectModal(true)}
+              />
+            )}
+            {activeTab === 'tutor' && (
+              <AiTutorView
+                uid={user.uid}
+                profile={currentProfile}
+                language={language}
+                threads={threads}
+                documents={documents}
+                aiStatus={aiStatus}
+              />
+            )}
+            {activeTab === 'notes' && (
+              <NotesView
+                uid={user.uid}
+                profile={currentProfile}
+                language={language}
+                notes={notes}
+                documents={documents}
+                onManageSubjects={() => setShowSubjectModal(true)}
+              />
+            )}
+            {activeTab === 'quiz' && (
+              <QuizView
+                uid={user.uid}
+                profile={currentProfile}
+                language={language}
+                documents={documents}
+                quizzes={quizzes}
+                questionBank={questionBank}
+                aiStatus={aiStatus}
+                onManageSubjects={() => setShowSubjectModal(true)}
+              />
+            )}
+            {activeTab === 'revision' && (
+              <RevisionView
+                uid={user.uid}
+                profile={currentProfile}
+                revisions={revisions}
+                onManageSubjects={() => setShowSubjectModal(true)}
+              />
+            )}
+            {activeTab === 'planner' && (
+              <PlannerView
+                uid={user.uid}
+                profile={currentProfile}
+                language={language}
+                tasks={tasks}
+                revisions={revisions}
+                aiStatus={aiStatus}
+                onManageSubjects={() => setShowSubjectModal(true)}
+              />
+            )}
+            {activeTab === 'analytics' && (
+              <AnalyticsView
+                profile={currentProfile}
+                sessions={sessions}
+                quizzes={quizzes}
+                revisions={revisions}
+                tasks={tasks}
+                questionBank={questionBank}
+              />
+            )}
+            {activeTab === 'branding' && (
+              <BrandingStudioView
+                uid={user.uid}
+                isAdmin={isAdmin}
+                branding={branding}
+                onUpdated={(next) => setBranding(next)}
+              />
+            )}
+            {activeTab === 'settings' && (
+              <SettingsView
+                uid={user.uid}
+                profile={currentProfile}
+                language={language}
+                theme={theme}
+                aiStatus={aiStatus}
+                onChangeTheme={handleThemeChange}
+                onChangeLanguage={handleLanguageChange}
+              />
+            )}
+            {activeTab === 'about' && <AboutView branding={branding} />}
+          </Suspense>
         </main>
 
         {/* Subtle Creator Signature Footer */}

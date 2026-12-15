@@ -1,15 +1,128 @@
 import tailwindcss from '@tailwindcss/vite';
+import legacy from '@vitejs/plugin-legacy';
 import react from '@vitejs/plugin-react';
+import {transform as lightningTransform} from 'lightningcss';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+
+/**
+ * Unwraps CSS Cascade Layers (@layer ...) so browsers older than Chrome 99
+ * (such as Android 5.1 / Oppo A37f Chrome <= 95) apply Tailwind v4 styles cleanly.
+ */
+function unwrapCssLayers(css: string): string {
+  let out = '';
+  let i = 0;
+  const len = css.length;
+
+  while (i < len) {
+    if (css[i] === '/' && css[i + 1] === '*') {
+      const end = css.indexOf('*/', i + 2);
+      if (end === -1) {
+        out += css.slice(i);
+        break;
+      }
+      out += css.slice(i, end + 2);
+      i = end + 2;
+      continue;
+    }
+
+    if (css.startsWith('@layer', i) && (i === 0 || /[\s};]/.test(css[i - 1]))) {
+      let j = i + 6;
+      while (j < len && css[j] !== '{' && css[j] !== ';') {
+        j++;
+      }
+      if (j < len && css[j] === ';') {
+        i = j + 1;
+        continue;
+      }
+      if (j < len && css[j] === '{') {
+        let depth = 1;
+        let k = j + 1;
+        let inStr: string | null = null;
+        while (k < len && depth > 0) {
+          const ch = css[k];
+          if (inStr) {
+            if (ch === '\\') {
+              k += 2;
+              continue;
+            }
+            if (ch === inStr) inStr = null;
+          } else {
+            if (ch === '"' || ch === "'") inStr = ch;
+            else if (ch === '/' && css[k + 1] === '*') {
+              const endC = css.indexOf('*/', k + 2);
+              k = endC === -1 ? len : endC + 2;
+              continue;
+            } else if (ch === '{') depth++;
+            else if (ch === '}') depth--;
+          }
+          k++;
+        }
+        const inner = css.slice(j + 1, k - 1);
+        out += unwrapCssLayers(inner);
+        i = k;
+        continue;
+      }
+    }
+
+    out += css[i];
+    i++;
+  }
+  return out;
+}
+
+function downlevelCss(css: string, filename: string, minify: boolean): string {
+  const unwrapped = css.includes('@layer') ? unwrapCssLayers(css) : css;
+  try {
+    const res = lightningTransform({
+      filename,
+      code: Buffer.from(unwrapped),
+      minify,
+      targets: {
+        chrome: 64 << 16,
+        android: 64 << 16,
+        safari: 12 << 16,
+      },
+      errorRecovery: true,
+    });
+    return res.code.toString();
+  } catch {
+    return unwrapped;
+  }
+}
+
+function legacyCssCompatPlugin(): Plugin {
+  return {
+    name: 'legacy-css-layer-unwrap',
+    transform(code, id) {
+      const cleanId = id.split('?')[0];
+      if (cleanId.endsWith('.css') && (code.includes('@layer') || code.includes('oklch('))) {
+        return { code: downlevelCss(code, cleanId, false), map: null };
+      }
+    },
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type === 'asset' && chunk.fileName.endsWith('.css') && typeof chunk.source === 'string') {
+          chunk.source = downlevelCss(chunk.source, chunk.fileName, true);
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      legacyCssCompatPlugin(),
+      legacy({
+        targets: ['defaults', 'android >= 5', 'chrome >= 55', 'ios >= 12'],
+        modernTargets: 'chrome >= 64, chromeAndroid >= 64, safari >= 12, iOS >= 12, firefox >= 67, edge >= 79',
+        modernPolyfills: true,
+      }),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
@@ -108,9 +221,24 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    css: {
+      lightningcss: {
+        targets: {
+          chrome: 64 << 16,
+          android: 64 << 16,
+          safari: 12 << 16,
+        },
+      },
+    },
+    optimizeDeps: {
+      rolldownOptions: {
+        transform: {
+          target: 'chrome64',
+        },
+      },
+    },
     build: {
-      target: 'es2020',
-      cssTarget: 'chrome61',
+      cssTarget: 'chrome64',
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

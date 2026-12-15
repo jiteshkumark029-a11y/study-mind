@@ -20,9 +20,157 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        if (typeof globalThis === 'undefined') {
+          window.globalThis = window;
+        }
+        if (typeof Promise !== 'undefined' && !Promise.withResolvers) {
+          Promise.withResolvers = function () {
+            var resolve, reject;
+            var promise = new Promise(function (res, rej) {
+              resolve = res;
+              reject = rej;
+            });
+            return { promise: promise, resolve: resolve, reject: reject };
+          };
+        }
+        if (typeof Promise !== 'undefined' && !Promise.allSettled) {
+          Promise.allSettled = function (promises) {
+            return Promise.all(
+              Array.prototype.map.call(promises, function (p) {
+                return Promise.resolve(p).then(
+                  function (value) { return { status: 'fulfilled', value: value }; },
+                  function (reason) { return { status: 'rejected', reason: reason }; }
+                );
+              })
+            );
+          };
+        }
+        if (!Object.hasOwn) {
+          Object.hasOwn = function (obj, prop) {
+            return Object.prototype.hasOwnProperty.call(obj, prop);
+          };
+        }
+        if (!Object.fromEntries) {
+          Object.fromEntries = function (entries) {
+            var res = {};
+            if (entries && typeof entries[Symbol.iterator] === 'function') {
+              var it = entries[Symbol.iterator]();
+              var step;
+              while (!(step = it.next()).done) {
+                if (step.value && step.value.length >= 2) res[step.value[0]] = step.value[1];
+              }
+            }
+            return res;
+          };
+        }
+        if (!Object.groupBy) {
+          Object.groupBy = function (items, cb) {
+            var out = Object.create(null);
+            var i = 0;
+            if (items && typeof items[Symbol.iterator] === 'function') {
+              var it = items[Symbol.iterator]();
+              var step;
+              while (!(step = it.next()).done) {
+                var key = cb(step.value, i++);
+                if (!out[key]) out[key] = [];
+                out[key].push(step.value);
+              }
+            }
+            return out;
+          };
+        }
+        if (!Array.prototype.at) {
+          Object.defineProperty(Array.prototype, 'at', {
+            value: function (n) {
+              var len = this.length >>> 0;
+              var k = Math.trunc(n) || 0;
+              if (k < 0) k += len;
+              if (k < 0 || k >= len) return undefined;
+              return this[k];
+            },
+            configurable: true,
+            writable: true
+          });
+        }
+        if (!String.prototype.at) {
+          Object.defineProperty(String.prototype, 'at', {
+            value: function (n) {
+              var len = this.length;
+              var k = Math.trunc(n) || 0;
+              if (k < 0) k += len;
+              if (k < 0 || k >= len) return undefined;
+              return this.charAt(k);
+            },
+            configurable: true,
+            writable: true
+          });
+        }
+        if (!Array.prototype.findLast) {
+          Object.defineProperty(Array.prototype, 'findLast', {
+            value: function (pred, thisArg) {
+              for (var i = this.length - 1; i >= 0; i--) {
+                if (pred.call(thisArg, this[i], i, this)) return this[i];
+              }
+              return undefined;
+            },
+            configurable: true,
+            writable: true
+          });
+        }
+        if (!String.prototype.replaceAll) {
+          Object.defineProperty(String.prototype, 'replaceAll', {
+            value: function (search, replacement) {
+              return this.split(search).join(replacement);
+            },
+            configurable: true,
+            writable: true
+          });
+        }
+        if (typeof window.structuredClone !== 'function') {
+          window.structuredClone = function (val) {
+            if (val === null || typeof val !== 'object') return val;
+            try { return JSON.parse(JSON.stringify(val)); } catch (e) { return val; }
+          };
+        }
+        if (typeof crypto !== 'undefined' && !crypto.randomUUID) {
+          crypto.randomUUID = function () {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+              var r = (Math.random() * 16) | 0;
+              var v = c === 'x' ? r : (r & 0x3) | 0x8;
+              return v.toString(16);
+            });
+          };
+        }
+        window.__SM_BOOT_ERR__ = '';
+        window.addEventListener('error', function (ev) {
+          if (!window.__SM_MOUNTED__ && ev && ev.message) {
+            window.__SM_BOOT_ERR__ = ev.message;
+          }
+        });
+        window.setTimeout(function () {
+          if (!window.__SM_MOUNTED__) {
+            var box = document.getElementById('sm-boot-status');
+            if (box) {
+              box.innerHTML =
+                'Still loading or browser needs update.<br/>' +
+                (window.__SM_BOOT_ERR__ ? '<small style="opacity:.75">' + String(window.__SM_BOOT_ERR__).slice(0, 140) + '</small><br/>' : '') +
+                '<button onclick="location.reload()" style="margin-top:12px;padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#1d4ed8;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Reload App</button>';
+            }
+          }
+        }, 6500);
+      })();
+    </script>
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#09132A;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;">
+        <img src="/pwa-192x192.png" alt="StudyMind" width="84" height="84" style="border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,0.45);" />
+        <div style="margin-top:16px;font-size:22px;font-weight:700;letter-spacing:-0.02em;">StudyMind</div>
+        <div id="sm-boot-status" style="margin-top:8px;font-size:13px;color:#93C5FD;">Loading your study workspace...</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
