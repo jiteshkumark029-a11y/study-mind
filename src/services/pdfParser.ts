@@ -20,34 +20,53 @@ export async function parsePdfFile(
   file: File,
   onProgress?: (current: number, total: number) => void,
 ): Promise<ParsedPdfResult> {
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-  const pdf = await loadingTask.promise;
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const loadingTask = pdfjsLib.getDocument({
+      data: arrayBuffer,
+      disableFontFace: true,
+      disableRange: true,
+      disableStream: true,
+    });
+    const pdf = await loadingTask.promise;
 
-  const pageCount = pdf.numPages;
-  const pages: ParsedPdfPage[] = [];
-  let totalCharacters = 0;
+    const pageCount = pdf.numPages;
+    const pages: ParsedPdfPage[] = [];
+    let totalCharacters = 0;
 
-  for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
-    const page = await pdf.getPage(pageNum);
-    const content = await page.getTextContent();
-    const strings = content.items
-      .map((item) => ('str' in item ? item.str : ''))
-      .filter(Boolean);
-    const rawText = strings.join(' ').replace(/\s+/g, ' ').trim();
-    const text = rawText.slice(0, SCHEMA_LIMITS.PAGE_TEXT_MAX);
-    totalCharacters += text.length;
-    pages.push({ pageNumber: pageNum, text });
-    onProgress?.(pageNum, pageCount);
+    // Limit to 120 pages max on low-end devices to prevent out-of-memory crashes
+    const maxPagesToProcess = Math.min(pageCount, 120);
+
+    for (let pageNum = 1; pageNum <= maxPagesToProcess; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const content = await page.getTextContent();
+      const strings = content.items
+        .map((item) => ('str' in item ? item.str : ''))
+        .filter(Boolean);
+      const rawText = strings.join(' ').replace(/\s+/g, ' ').trim();
+      const text = rawText.slice(0, SCHEMA_LIMITS.PAGE_TEXT_MAX);
+      totalCharacters += text.length;
+      pages.push({ pageNumber: pageNum, text });
+      onProgress?.(pageNum, maxPagesToProcess);
+
+      // Yield execution every 3 pages to keep Oppo A37f UI responsive
+      if (pageNum % 3 === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 8));
+      }
+    }
+
+    const isLikelyScanned = maxPagesToProcess > 0 && totalCharacters < maxPagesToProcess * 25;
+    return {
+      pageCount: maxPagesToProcess,
+      pages,
+      isLikelyScanned,
+      totalCharacters,
+    };
+  } catch (err) {
+    throw new Error(
+      'Unable to open file. The PDF may be corrupted, password-protected, or too large for this device memory. Try a smaller PDF file.',
+    );
   }
-
-  const isLikelyScanned = pageCount > 0 && totalCharacters < pageCount * 25;
-  return {
-    pageCount,
-    pages,
-    isLikelyScanned,
-    totalCharacters,
-  };
 }
 
 export async function renderPdfPageToCanvas(

@@ -393,18 +393,13 @@ service cloud.firestore {
           );
         allow delete: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
 
-        // Extracted Document Pages (Master Gate -> Parent StudyDocument)
+        // Extracted Document Pages
         match /pages/{pageId} {
-          allow get: if isValidId(userId) && isValidId(docId) && isValidId(pageId)
-            && (isOwner(userId) || isAdmin())
-            && exists(/databases/$(database)/documents/users/$(userId)/documents/$(docId));
-          allow list: if isOwner(userId)
-            && resource.data.ownerId == request.auth.uid
-            && exists(/databases/$(database)/documents/users/$(userId)/documents/$(docId));
+          allow get: if isValidId(userId) && isValidId(docId) && isValidId(pageId) && (isOwner(userId) || isAdmin());
+          allow list: if isOwner(userId);
           allow create: if isValidId(userId) && isValidId(docId) && isValidId(pageId)
             && isOwner(userId)
             && isValidDocumentPage(incoming(), userId, docId)
-            && exists(/databases/$(database)/documents/users/$(userId)/documents/$(docId))
             && incoming().createdAt == request.time;
           allow update: if false;
           allow delete: if isValidId(userId) && isValidId(docId) && isValidId(pageId) && (isOwner(userId) || isAdmin());
@@ -576,18 +571,13 @@ service cloud.firestore {
           );
         allow delete: if isValidId(userId) && isValidId(threadId) && (isOwner(userId) || isAdmin());
 
-        // Tutor Messages (Master Gate -> Parent TutorThread)
+        // Tutor Messages
         match /messages/{messageId} {
-          allow get: if isValidId(userId) && isValidId(threadId) && isValidId(messageId)
-            && (isOwner(userId) || isAdmin())
-            && exists(/databases/$(database)/documents/users/$(userId)/tutorThreads/$(threadId));
-          allow list: if isOwner(userId)
-            && resource.data.ownerId == request.auth.uid
-            && exists(/databases/$(database)/documents/users/$(userId)/tutorThreads/$(threadId));
+          allow get: if isValidId(userId) && isValidId(threadId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
+          allow list: if isOwner(userId);
           allow create: if isValidId(userId) && isValidId(threadId) && isValidId(messageId)
             && isOwner(userId)
             && isValidTutorMessage(incoming(), userId, threadId)
-            && exists(/databases/$(database)/documents/users/$(userId)/tutorThreads/$(threadId))
             && incoming().createdAt == request.time;
           allow update: if false;
           allow delete: if isValidId(userId) && isValidId(threadId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
